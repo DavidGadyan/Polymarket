@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Polymarket Trading Bot — Control Panel</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #151921;
+      --border: #252b36;
+      --text: #e8ecf1;
+      --muted: #8b95a8;
+      --accent: #7c3aed;
+      --green: #22c55e;
+      --red: #ef4444;
+      --input: #0f131a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 24px 48px; }
+    header { margin-bottom: 28px; }
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 .logo {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+    }
+    header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .row-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    button, .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-green { background: linear-gradient(180deg, #2dd47a 0%, var(--green) 45%, #16a34a 100%); }
+    .btn-red { background: linear-gradient(180deg, #f87171 0%, var(--red) 45%, #dc2626 100%); }
+    .btn-gray { background: #2a3140; color: var(--text); }
+    .btn-purple { background: var(--accent); width: 100%; margin-top: 6px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Physical “pushed” primary actions (Start / Stop) */
+    .btn-push {
+      position: relative;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition:
+        transform 0.08s cubic-bezier(0.2, 0.9, 0.2, 1),
+        box-shadow 0.08s ease-out,
+        filter 0.1s ease-out;
+      box-shadow:
+        0 5px 0 rgba(0, 0, 0, 0.42),
+        0 8px 20px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transform: translateY(0);
+    }
+    .btn-push:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow:
+        0 6px 0 rgba(0, 0, 0, 0.4),
+        0 10px 24px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-push:active:not(:disabled),
+    .btn-push.is-pressed:not(:disabled) {
+      transform: translateY(5px);
+      filter: brightness(0.9);
+      box-shadow:
+        0 1px 0 rgba(0, 0, 0, 0.55),
+        0 2px 8px rgba(0, 0, 0, 0.35),
+        inset 0 3px 10px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(0, 0, 0, 0.2);
+    }
+    .btn-push:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.35);
+      outline-offset: 3px;
+    }
+    .btn-push:disabled {
+      transform: translateY(0);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+    .dot.on { background: var(--green); box-shadow: 0 0 10px rgba(34,197,94,0.5); }
+    .dot.off { background: var(--red); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+    label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    input, select {
+      width: 100%;
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+    input:focus, select:focus { outline: 2px solid rgba(124,58,237,0.35); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card {
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-card .label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-card .value { font-size: 1.5rem; font-weight: 700; margin-top: 6px; }
+
+    .feed-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .feed-head h2 { margin: 0; }
+    .feed {
+      min-height: 200px;
+      max-height: 320px;
+      overflow-y: auto;
+      font-family: ui-monospace, monospace;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--muted);
+      background: var(--input);
+      border-radius: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      white-space: pre-wrap;
+    }
+    .feed .line { color: #a5b4c8; margin-bottom: 4px; }
+    .feed .line strong { color: var(--text); }
+
+    .small-btn {
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      border-radius: 8px;
+      background: #2a3140;
+      color: var(--text);
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1><span class="logo"></span> Polymarket Trading Bot — Control Panel</h1>
+      <p>Configure wallets, risk limits, and control trading in one place.</p>
+    </header>
+
+    <div class="panel">
+      <div class="row-top">
+        <div class="btn-row">
+          <button type="button" class="btn btn-green btn-push" id="btnStart">Start Trading</button>
+          <button type="button" class="btn btn-red btn-push" id="btnStop">Stop Trading</button>
+          <button type="button" class="btn btn-gray" id="btnRefresh">Refresh Status</button>
+        </div>
+        <div class="status-pill">
+          <span class="dot" id="runDot"></span>
+          <span id="runLabel">Checking…</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div>
+        <div class="panel">
+          <h2>Wallets &amp; Execution</h2>
+          <label for="targetWallet">Target Wallet Address (leader)</label>
+          <input id="targetWallet" autocomplete="off" placeholder="0x…" />
+
+          <label for="funderAddress">Polymarket Proxy Wallet Address</label>
+          <input id="funderAddress" autocomplete="off" placeholder="0x…" />
+
+          <label for="privateKey">Metamask Private Key</label>
+          <input id="privateKey" type="password" autocomplete="off" placeholder="Leave blank to keep saved / env key" />
+
+          <label for="orderMode">Order Execution Mode</label>
+          <select id="orderMode">
+            <option value="MARKET">Market</option>
+            <option value="LIMIT">Limit</option>
+          </select>
+        </div>
+
+        <div class="panel">
+          <h2>Risk Management</h2>
+          <label for="mult">Trade Size Multiplier (scale)</label>
+          <input id="mult" type="number" step="0.01" min="0" />
+
+          <label for="maxTrade">Max Trade Size (USD)</label>
+          <input id="maxTrade" type="number" step="1" min="0" />
+
+          <label for="maxExp">Max Total Exposure (USD)</label>
+          <input id="maxExp" type="number" step="1" min="0" />
+
+          <label for="maxDaily">Max Daily Spend (USD)</label>
+          <input id="maxDaily" type="number" step="1" min="0" />
+
+          <label for="dryRun">Dry Run</label>
+          <select id="dryRun">
+            <option value="true">Enabled</option>
+            <option value="false">Disabled</option>
+          </select>
+
+          <button type="button" class="btn btn-purple" id="btnSave">Save Config</button>
+          <button type="button" class="btn btn-gray" id="btnResetRisk" style="width:100%;margin-top:8px;">Reset Risk Counters</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <div class="feed-head">
+            <h2>Status</h2>
+            <button type="button" class="small-btn" id="btnRefreshStats">Refresh</button>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="label">Total</div><div class="value" id="stTotal">0</div></div>
+            <div class="stat-card"><div class="label">Executed</div><div class="value" id="stExec">0</div></div>
+            <div class="stat-card"><div class="label">Dry Run</div><div class="value" id="stDry">0</div></div>
+            <div class="stat-card"><div class="label">Blocked</div><div class="value" id="stBlock">0</div></div>
+            <div class="stat-card"><div class="label">Skipped</div><div class="value" id="stSkip">0</div></div>
+            <div class="stat-card"><div class="label">Failed</div><div class="value" id="stFail">0</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Activity Feed</h2>
+          <div class="feed" id="activityFeed">Waiting for activity…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    async function api(path, options = {}) {
+      const r = await fetch(path, {
+        headers: { "Content-Type": "application/json", ...options.headers },
+        ...options,
+      });
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    }
+
+    function applyStatus(data) {
+      const s = data.stats || {};
+      const dash = data.dashboard_stats || {};
+      $("stTotal").textContent = dash.total ?? 0;
+      $("stExec").textContent = s.executed_trades ?? 0;
+      $("stDry").textContent = s.dry_run_trades ?? 0;
+      $("stBlock").textContent = s.blocked_trades ?? 0;
+      $("stSkip").textContent = s.skipped_trades ?? 0;
+      $("stFail").textContent = s.failed_trades ?? 0;
+
+      const active = data.trading_active !== false;
+      $("runDot").className = "dot " + (active ? "on" : "off");
+      $("runLabel").textContent = active ? "Running" : "Stopped";
+
+      const feed = $("activityFeed");
+      const actions = data.recent_actions || [];
+      if (!actions.length) {
+        feed.textContent = "Waiting for activity…";
+      } else {
+        feed.innerHTML = actions.slice(0, 25).map((a) => {
+          const t = a.timestamp || "";
+          const st = a.status || "";
+          const msg = (a.message || "").slice(0, 120);
+          return `<div class="line"><strong>${t}</strong> [${st}] ${a.source || ""} ${a.side || ""} $${a.amount_usdc ?? ""} — ${msg}</div>`;
+        }).join("");
+      }
+    }
+
+    async function loadForm(data) {
+      $("targetWallet").value = data.target_wallet || "";
+      $("funderAddress").value = data.funder_address || "";
+      $("privateKey").value = "";
+      $("orderMode").value = (data.order_execution_mode || "MARKET").toUpperCase();
+      $("mult").value = data.copy_trade_multiplier ?? 1;
+      $("maxTrade").value = data.copy_max_trade_size_usdc ?? 1000;
+      $("maxExp").value = data.max_total_exposure_usdc ?? 50000;
+      $("maxDaily").value = data.max_daily_spend_usdc ?? 50000;
+      $("dryRun").value = String(data.dry_run !== false);
+    }
+
+    async function refresh() {
+      const data = await api("/api/status");
+      applyStatus(data);
+      await loadForm(data);
+    }
+
+    function hapticShort() {
+      try {
+        if (navigator.vibrate) navigator.vibrate(12);
+      } catch (_) { /* ignore */ }
+    }
+
+    /** Hold the “pushed in” look for at least `minMs` (feels mechanical even on fast networks). */
+    async function runAsPressed(btn, minMs, work) {
+      if (btn.disabled) return;
+      hapticShort();
+      btn.disabled = true;
+      btn.classList.add("is-pressed");
+      const t0 = performance.now();
+      try {
+        await work();
+      } finally {
+        const elapsed = performance.now() - t0;
+        const wait = Math.max(0, minMs - elapsed);
+        setTimeout(() => {
+          btn.classList.remove("is-pressed");
+          btn.disabled = false;
+        }, wait);
+      }
+    }
+
+    $("btnRefresh").onclick = refresh;
+    $("btnRefreshStats").onclick = refresh;
+
+    $("btnStart").onclick = () =>
+      runAsPressed($("btnStart"), 200, async () => {
+        await api("/api/control/start", { method: "POST", body: "{}" });
+        await refresh();
+      });
+    $("btnStop").onclick = () =>
+      runAsPressed($("btnStop"), 200, async () => {
+        await api("/api/control/stop", { method: "POST", body: "{}" });
+        await refresh();
+      });
+
+    $("btnSave").onclick = async () => {
+      const body = {
+        target_wallet: $("targetWallet").value.trim(),
+        funder_address: $("funderAddress").value.trim(),
+        order_execution_mode: $("orderMode").value,
+        copy_trade_multiplier: parseFloat($("mult").value),
+        copy_max_trade_size_usdc: parseFloat($("maxTrade").value),
+        max_total_exposure_usdc: parseFloat($("maxExp").value),
+        max_daily_spend_usdc: parseFloat($("maxDaily").value),
+        dry_run: $("dryRun").value === "true",
+      };
+      const pk = $("privateKey").value.trim();
+      if (pk) body.private_key = pk;
+      await api("/api/config", { method: "POST", body: JSON.stringify(body) });
+      await refresh();
+    };
+
+    $("btnResetRisk").onclick = async () => {
+      await api("/api/risk/reset", { method: "POST", body: "{}" });
+      await refresh();
+    };
+
+    setInterval(refresh, 2500);
+    refresh();
+  </script>
+</body>
+</html>

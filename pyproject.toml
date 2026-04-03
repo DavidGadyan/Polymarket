@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "polymarket-copy-trading-bot"
+version = "0.1.0"
+description = "Polymarket copy-trading and algorithmic trading bot with risk controls and dashboard."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.135.3",
+    "httpx==0.28.1",
+    "pydantic==2.12.5",
+    "pydantic-settings==2.13.1",
+    "py-clob-client==0.34.6",
+    "uvicorn==0.42.0",
+    "websockets==16.0",
+]
+
+[project.scripts]
+polymarket-bot = "polymarket_bot.main:cli"
+
+[tool.setuptools.packages.find]
+include = ["polymarket_bot*"]
